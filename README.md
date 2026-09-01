@@ -60,4 +60,6 @@ Removes the built binary.
 
 ## Status
 
-Full pipeline builds and runs end-to-end with live data across all symbols. Not yet benchmarked — FeedServer is a simulator generating events at its own pace, so a naive throughput measurement would reflect the simulator's generation rate rather than the pipeline's real capacity.
+Full pipeline builds and runs end-to-end with live data across all symbols.
+
+NOT YET BENCHMARKED!
