@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Market Data</title>
+  <style>
+    body { font-family: monospace; background: #111; color: #eee; padding: 20px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #333; padding: 8px 12px; text-align: right; }
+    th { background: #222; }
+    td:first-child, th:first-child { text-align: left; }
+  </style>
+</head>
+<body>
+  <h2>Candle Data</h2>
+  <table id="candleTable">
+    <thead>
+      <tr><th>Symbol</th><th>Open</th><th>High</th><th>Low</th><th>Close</th><th>Volume</th></tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+
+  <script>
+    function formatPrice(cents) {
+      return (cents / 100).toFixed(2);
+    }
+
+    async function poll() {
+      try {
+        const res = await fetch('/candles');
+        const data = await res.json();
+        const tbody = document.getElementById('tbody');
+        tbody.innerHTML = '';
+        for (const [symbolID, c] of Object.entries(data)) {
+          const row = document.createElement('tr');
+          row.innerHTML = `<td>${symbolID}</td><td>$${formatPrice(c.open)}</td><td>$${formatPrice(c.high)}</td><td>$${formatPrice(c.low)}</td><td>$${formatPrice(c.close)}</td><td>${c.volume}</td>`;
+          tbody.appendChild(row);
+        }
+      } catch (e) {
+        console.error('poll failed', e);
+      }
+    }
+    setInterval(poll, 1000);
+    poll();
+  </script>
+</body>
+</html>

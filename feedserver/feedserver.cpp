@@ -12,6 +12,7 @@ FeedServer::FeedServer(int port, std::string IP, bool &running) : port_(port), I
 {
     // Initialize the active symbols
     initSymbols();
+    totalSimulatedEvents_ = 0;
 
     // Socket
     server_fd_ = socket(AF_INET, SOCK_STREAM, 0);
@@ -37,7 +38,7 @@ OrderMsg FeedServer::GenerateEvent()
     static std::random_device rd;
     static std::mt19937 gen(rd());
     static std::discrete_distribution<int> eventPick({45, 40, 25});
-    static std::uniform_int_distribution<int> symbolPick(0, 9);
+    static std::uniform_int_distribution<int> symbolPick(0, 5);
     static std::normal_distribution<double> pctMovePick(0.0, 0.001); // mean 0, stddev 0.1% of price
     static std::discrete_distribution<int> qtyBucketPick({70, 20, 8, 2}); // bucket weights
     static std::uniform_int_distribution<int> qtySmall(1, 10);
@@ -80,11 +81,12 @@ void FeedServer::initSymbols()
     activeSymbols[2] = {"MSFT", 3, 30000}; // $300.00
     activeSymbols[3] = {"AMZN", 4, 350000}; // $3500.00
     activeSymbols[4] = {"TSLA", 5, 70000}; // $700.00
+    activeSymbols[5] = {"FB", 6, 35000}; // $350.00
 }
 
 void FeedServer::sendStockDirectoryMsgs()
 {
-    for (int i = 0; i < 5; i++)
+    for (int i = 0; i < 6; i++)
     {
         StockDirectoryMsg msg{};
         msg.tickerID = activeSymbols[i].tickerID;
@@ -109,11 +111,17 @@ void FeedServer::run()
     {
         OrderMsg msg = GenerateEvent();
         ssize_t sent = write(client_fd_, &msg, msg.msgLength);
+        totalSimulatedEvents_++;
         if (sent <= 0)
         {
             break;
         }
         usleep(10000);
+        if (totalSimulatedEvents_ >= 10000000)
+        {
+            running_ = false;
+            break;
+        }
     }
     close(client_fd_);
     close(server_fd_);
